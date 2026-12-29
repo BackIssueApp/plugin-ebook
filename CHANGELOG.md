@@ -8,6 +8,8 @@ by the maintainers when changes merge, so concurrent PRs don't conflict here.
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-12-28
+
 ### Added
 
 - **Send to Kindle.** A mail button on every EPUB and PDF emails the book to your Kindle. An admin
