@@ -8,6 +8,12 @@ by the maintainers when changes merge, so concurrent PRs don't conflict here.
 
 ## [Unreleased]
 
+### Added
+
+- **Find a book by its ISBN.** Type or paste an ISBN into the Library search, with or without
+  hyphens. Either length works, whichever one the book was stored with. Needs a BackIssue version
+  newer than 0.9.4.
+
 ## [0.5.1] — 2026-10-29
 
 ### Changed

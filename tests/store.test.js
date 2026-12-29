@@ -11,7 +11,7 @@ import {
   openDb, collectionSeries, seriesCollectionDetail, seriesMatchesFilter,
   SERIES_TYPES, SELF_DESCRIBED_TYPES,
 } from '../../../src/db.js';
-import { openEbooksStore } from '../store.js';
+import { openEbooksStore, isbnForms } from '../store.js';
 
 // What registerLibraryType({ id: 'ebook', selfDescribed: true }) does at load.
 if (!SERIES_TYPES.includes('ebook')) SERIES_TYPES.push('ebook');
@@ -356,5 +356,27 @@ test('home rail prefs: default on, merge partially, persist per user', () => {
     assert.deepEqual(store.homePrefs(2), { showContinue: true, showNew: true }, 'per user');
     store.setHomePrefs(1, { showNew: true });
     assert.deepEqual(store.homePrefs(1), { showContinue: true, showNew: true }, 'and can be turned back on');
+  } finally { rm(); }
+});
+
+test('isbnForms: both lengths of one ISBN, and nothing for ordinary text', () => {
+  assert.ok(isbnForms('978-0-441-17271-9').includes('0441172717'), '13 finds a stored 10');
+  assert.ok(isbnForms('ISBN: 0 441 17271 7').includes('9780441172719'), '10 finds a stored 13');
+  assert.ok(isbnForms('080442957x').includes('9780804429573'), 'X check digit, either case');
+  assert.ok(isbnForms('9780804429573').includes('080442957X'));
+  for (const t of ['Dune', '1984', '2001', '97804411727', '', null]) assert.deepEqual(isbnForms(t), [], String(t));
+});
+
+test('seriesByIsbn: finds the series of a book whichever way its ISBN is stored', () => {
+  const { p, store, libId, rm } = setup();
+  try {
+    const add = (name, meta) => store.catalogFile({ libraryId: libId, path: file(p, name), format: 'epub', size: 1, mtime: 1, meta });
+    add('dune.epub', DUNE);
+    add('hobbit.epub', { ...ME('The Hobbit', 1), isbn: '0-261-10221-4' });
+    const title = (text) => store.seriesByIsbn(text).map((id) => store.db.prepare('SELECT title FROM series WHERE id=?').get(id).title);
+    assert.deepEqual(title('0441172717'), ['Dune']);
+    assert.deepEqual(title('9780261102217'), ['Middle Earth'], 'the series a book belongs to');
+    assert.deepEqual(title('9780000000002'), []);
+    assert.deepEqual(title('Dune'), []);
   } finally { rm(); }
 });

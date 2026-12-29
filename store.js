@@ -33,6 +33,23 @@ export function titleKey(t) {
     .replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
+/** Every way the ISBN in `text` may be stored (ISBN-10 and its ISBN-13 twin,
+ *  without separators), or [] when the text is not a whole ISBN. */
+export function isbnForms(text) {
+  const s = String(text || '').replace(/^\s*isbn(?:-?1[03])?\s*:?/i, '').replace(/[\s\u2010-\u2015-]/g, '').toUpperCase();
+  const sum = (d, w) => [...d].reduce((n, c, i) => n + Number(c) * w(i), 0);
+  if (/^\d{9}[\dX]$/.test(s)) {
+    const core = '978' + s.slice(0, 9);
+    return [s, s.toLowerCase(), core + ((10 - (sum(core, (i) => (i % 2 ? 3 : 1)) % 10)) % 10)];
+  }
+  if (!/^97[89]\d{10}$/.test(s)) return [];
+  if (!s.startsWith('978')) return [s];
+  const nine = s.slice(3, 12);
+  const check = (11 - (sum(nine, (i) => 10 - i) % 11)) % 11;
+  const ten = nine + (check === 10 ? 'X' : check);
+  return [s, ten, ten.toLowerCase()];
+}
+
 const issueUrlFor = (p) => 'ebookfile:' + p;
 
 // series_index → issue number string ('1', '2.5'); standalone books are '1'.
@@ -732,6 +749,14 @@ export function openEbooksStore(dbPath) {
     },
 
 
+    /** Series holding a book with this ISBN, either length, any separators. */
+    seriesByIsbn(text) {
+      const forms = isbnForms(text);
+      if (!forms.length) return [];
+      // The compared expression is the one idx_ebooks_files_isbn indexes.
+      return db.prepare(`SELECT DISTINCT i.series_id id FROM ebooks_files ef JOIN issues i ON i.id = ef.issue_id
+        WHERE replace(replace(ef.isbn,'-',''),' ','') IN (${forms.map(() => '?').join(',')})`).all(...forms).map((r) => r.id);
+    },
     /** Is this catalog book on the shelf already? By its catalog id, its ISBN,
      *  or the same title with an author that does not contradict. → { issueId,
      *  seriesId } or null. */

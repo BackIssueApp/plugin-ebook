@@ -130,6 +130,8 @@ export default function register(api) {
       return db.prepare('SELECT id FROM series WHERE library_id = ?').all(libraryId).map((r) => r.id).filter((id) => !begunSet.has(id));
     },
   });
+  // Typing an ISBN in the Library search finds the book (cores with the hook).
+  api.registerSearchMatcher?.({ id: 'ebooks-isbn', match: (search) => store.seriesByIsbn(search) });
   // Boot catch-up: a Books library with files on disk but nothing indexed
   // (created before this scanner existed, or before a restart beat the first
   // scheduled run) scans shortly after startup. Also fires when indexed books
