@@ -183,5 +183,52 @@
         "label": "Skanuj biblioteki książek"
       }
     }
+  },
+  "kindle": {
+    "title": "Wyślij na Kindle",
+    "send": "Wyślij na Kindle",
+    "busy": "Wysyłanie na Kindle…",
+    "address": "Twój adres e-mail Kindle",
+    "where": "Amazon pokazuje go w sekcji Manage Your Content and Devices, Preferences, Personal Document Settings. Pozostaw puste, aby go usunąć.",
+    "approve": "Amazon przyjmuje książki tylko od nadawców, których zatwierdzisz. Na swoim koncie Amazon otwórz Manage Your Content and Devices, potem Preferences, potem Personal Document Settings i dodaj ten adres do listy zatwierdzonych:",
+    "save": "Zapisz adres",
+    "saved": "Zapisano adres Kindle.",
+    "saveSend": "Zapisz i wyślij",
+    "cancel": "Anuluj",
+    "sending": "Wysyłanie „{title}” na {address}…",
+    "sent": "„{title}” wysłano na {address}. Amazon zwykle dostarcza książkę w ciągu kilku minut.",
+    "failed": "Nie udało się wysłać „{title}”: {reason}",
+    "err": {
+      "notSetUp": "Wysyłanie e-maili nie jest jeszcze skonfigurowane na tym serwerze.",
+      "badAddress": "To nie jest adres Kindle. Kończy się on na @kindle.com.",
+      "tooBig": "Ta książka ma {size} MB, a w jednym e-mailu mieści się najwyżej {max} MB.",
+      "tooBigForServer": "Serwer poczty zgłasza, że ta książka jest za duża.",
+      "login": "Serwer poczty odrzucił logowanie. Administrator może to naprawić w Ustawieniach.",
+      "connect": "Nie można połączyć się z serwerem poczty.",
+      "refused": "Serwer poczty nie przyjął wiadomości.",
+      "unavailable": "Plik książki jest niedostępny.",
+      "failed": "Coś poszło nie tak na serwerze."
+    },
+    "set": {
+      "intro": "Wysyłaj książki e-mailem na Kindle. Wymaga serwera poczty, z którego można je wysyłać.",
+      "host": "Serwer poczty (SMTP)",
+      "port": "Port",
+      "security": "Szyfrowanie",
+      "starttls": "STARTTLS (zwykle port 587)",
+      "tls": "TLS (zwykle port 465)",
+      "none": "Brak (tylko dla serwera poczty we własnej sieci)",
+      "user": "Nazwa użytkownika",
+      "pass": "Hasło",
+      "from": "Adres nadawcy",
+      "fromNote": "Pozostaw puste, aby użyć nazwy użytkownika. Każdy, kto wysyła książki, widzi ten adres, ponieważ musi go zatwierdzić na swoim koncie Amazon.",
+      "max": "Największy e-mail przyjmowany przez serwer poczty (MB)",
+      "maxNote": "W e-mailu książka rośnie o około jedną trzecią: przy 25 MB mieszczą się książki do około 18 MB. Amazon przyjmuje najwyżej 50 MB.",
+      "gmail": "Gmail wymaga hasła do aplikacji, a nie zwykłego hasła.",
+      "test": "Wyślij e-mail testowy",
+      "testing": "Wysyłanie…",
+      "testOk": "Wysłano na {address}. Sprawdź, czy wiadomość dotarła.",
+      "testMissing": "Najpierw podaj serwer poczty i adres nadawcy.",
+      "who": "Zapisz, a potem wybierz, kto może wysyłać, za pomocą uprawnienia „Send books to Kindle”. Każdy dodaje własny adres Kindle na stronie Profil."
+    }
   }
 }

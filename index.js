@@ -15,6 +15,7 @@ import { makeBooksClient, matchBookAcross, matchNewBooks } from './metadata.js';
 import { makeImportHandler, makeMediaHandler } from './importer.js';
 import { registerCatalog } from './catalog.js';
 import { extractEpubOutline } from './extract.js';
+import { registerKindle, KINDLE_SETTINGS, KINDLE_DEFAULTS } from './kindle.js';
 import {
   runRemoteSync, stopRemoteSync, remoteSyncStatus, isRemoteSyncRunning, materializeOnRead,
 } from './remotesync.js';
@@ -49,6 +50,15 @@ export default function register(api) {
     description: 'Read EPUBs in the browser and download book files',
     tier: 'viewer',
   });
+  // Sending mails a book from the server's own mail account, so it is its own
+  // permission: the admin decides who may.
+  const CAN_KINDLE = api.registerPermission ? 'ebooks.kindle' : 'trusted';
+  api.registerPermission?.({
+    key: 'ebooks.kindle',
+    label: 'Send books to Kindle',
+    description: 'Email book files to their own Kindle, through the mail server set up for Books',
+    tier: 'trusted',
+  });
   const CAN_MANAGE = 'library.manage'; // core permission — curation tier
 
   const store = openEbooksStore(config.dbPath);
@@ -80,7 +90,9 @@ export default function register(api) {
   api.registerSettings?.({
     ebooksScanCron: { type: 'string', allowEmpty: true },
     ebooksScanEnabled: { type: 'bool' },
+    ...KINDLE_SETTINGS,
   });
+  for (const [k, v] of Object.entries(KINDLE_DEFAULTS)) config[k] ??= v;
   config.ebooksScanCron ??= '0 */12 * * *';
   config.ebooksScanEnabled ??= true;
 
@@ -227,6 +239,25 @@ export default function register(api) {
     }, (err) => { if (err && !res.headersSent) res.status(500).json({ error: String(err.message || err) }); });
   };
 
+  // A file-less entry's bytes, downloaded into the library → the path.
+  const fetchRemote = async (f) => {
+    const { path: file } = await materializeOnRead({
+      store, sources: await remoteSources(), issueId: f.issue_id,
+      source: f.source, remoteId: f.remote_id, libraryId: f.library_id, dbPath: config.dbPath,
+    });
+    store.markAvailable?.(f.issue_id);
+    return file;
+  };
+  registerKindle({
+    api, config, store, uid, permission: CAN_KINDLE,
+    isFormat: (format) => format in CONTENT_TYPES,
+    ensureFile: async (f) => {
+      if (f.path && await isFile(f.path)) return f.path;
+      if (f.source && f.remote_id != null) return fetchRemote(f);
+      throw new Error('file missing on disk');
+    },
+  });
+
   // GET /api/ebooks/issue/:id/file[?dl=1] — the book file itself.
   //   basicAuth (here + cover): OPDS acquisition/image links point at these
   //   routes. An OPDS reader's download manager waits for a WWW-Authenticate
@@ -245,13 +276,8 @@ export default function register(api) {
     if (!f) return;
     if (f.path && await isFile(f.path)) return serveBookFile(req, res, f.format, f.path);
     if (f.source && f.remote_id != null) {
-      let result;
-      try {
-        result = await materializeOnRead({
-          store, sources: await remoteSources(), issueId: f.issue_id,
-          source: f.source, remoteId: f.remote_id, libraryId: f.library_id, dbPath: config.dbPath,
-        });
-      } catch (e) {
+      let file;
+      try { file = await fetchRemote(f); } catch (e) {
         const msg = String(e?.message || e);
         // The source no longer has the file (its record outlived the bytes):
         // say so in words the reader can show, and remember it so the book
@@ -263,8 +289,7 @@ export default function register(api) {
         }
         return res.status(502).json({ error: `Could not open this book: ${msg}` });
       }
-      store.markAvailable?.(f.issue_id);
-      return serveBookFile(req, res, f.format, result.path);
+      return serveBookFile(req, res, f.format, file);
     }
     return res.status(404).json({ error: 'file missing on disk' });
   }, { access: CAN_USE, basicAuth: true });

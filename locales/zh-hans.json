@@ -177,5 +177,52 @@
         "label": "扫描图书书库"
       }
     }
+  },
+  "kindle": {
+    "title": "发送到 Kindle",
+    "send": "发送到 Kindle",
+    "busy": "正在发送到 Kindle…",
+    "address": "你的 Kindle 邮箱地址",
+    "where": "可在亚马逊的“管理我的内容和设备”→“首选项”→“个人文档设置”中找到。留空即可删除。",
+    "approve": "亚马逊只接收你认可的发件人发来的图书。请在亚马逊账户中依次打开“管理我的内容和设备”→“首选项”→“个人文档设置”，并把此地址添加到已认可列表：",
+    "save": "保存地址",
+    "saved": "已保存 Kindle 地址。",
+    "saveSend": "保存并发送",
+    "cancel": "取消",
+    "sending": "正在将《{title}》发送到 {address}…",
+    "sent": "《{title}》已通过邮件发送到 {address}。亚马逊通常需要几分钟才能送达。",
+    "failed": "无法发送《{title}》：{reason}",
+    "err": {
+      "notSetUp": "此服务器尚未设置邮件发送。",
+      "badAddress": "这不是 Kindle 地址，应以 @kindle.com 结尾。",
+      "tooBig": "这本书有 {size} MB，而一封邮件最多只能容纳 {max} MB。",
+      "tooBigForServer": "邮件服务器提示这本书太大。",
+      "login": "邮件服务器拒绝登录。管理员可以在设置中修复。",
+      "connect": "无法连接邮件服务器。",
+      "refused": "邮件服务器未接受该邮件。",
+      "unavailable": "图书文件不可用。",
+      "failed": "服务器出了点问题。"
+    },
+    "set": {
+      "intro": "通过邮件把图书发送到 Kindle。需要一个用于发送的邮件服务器。",
+      "host": "邮件服务器（SMTP）",
+      "port": "端口",
+      "security": "加密",
+      "starttls": "STARTTLS（通常为端口 587）",
+      "tls": "TLS（通常为端口 465）",
+      "none": "无（仅用于你自己网络中的邮件服务器）",
+      "user": "用户名",
+      "pass": "密码",
+      "from": "发件人地址",
+      "fromNote": "留空则使用用户名。所有发送图书的人都会看到此地址，因为每个人都需要在自己的亚马逊账户中认可它。",
+      "max": "邮件服务器接受的最大邮件（MB）",
+      "maxNote": "图书放入邮件后会增大约三分之一：上限为 25 MB 时，可发送约 18 MB 以内的图书。亚马逊最多接收 50 MB。",
+      "gmail": "Gmail 需要使用应用专用密码，而不是平时的密码。",
+      "test": "发送测试邮件",
+      "testing": "正在发送…",
+      "testOk": "已发送到 {address}。请确认是否收到。",
+      "testMissing": "请先填写邮件服务器和发件人地址。",
+      "who": "保存后，用“Send books to Kindle”权限选择谁可以发送。每个人在自己的个人资料页添加自己的 Kindle 地址。"
+    }
   }
 }

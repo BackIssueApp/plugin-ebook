@@ -179,5 +179,52 @@
         "label": "Bücher-Bibliotheken scannen"
       }
     }
+  },
+  "kindle": {
+    "title": "An Kindle senden",
+    "send": "An Kindle senden",
+    "busy": "Wird an Kindle gesendet…",
+    "address": "Deine Kindle-E-Mail-Adresse",
+    "where": "Amazon zeigt sie unter „Meine Inhalte und Geräte“, „Einstellungen“, „Einstellungen für persönliche Dokumente“. Zum Entfernen leer lassen.",
+    "approve": "Amazon nimmt nur Bücher von Absendern an, die du genehmigt hast. Öffne in deinem Amazon-Konto „Meine Inhalte und Geräte“, dann „Einstellungen“, dann „Einstellungen für persönliche Dokumente“ und füge diese Adresse der Liste genehmigter Adressen hinzu:",
+    "save": "Adresse speichern",
+    "saved": "Kindle-Adresse gespeichert.",
+    "saveSend": "Speichern und senden",
+    "cancel": "Abbrechen",
+    "sending": "„{title}“ wird an {address} gesendet…",
+    "sent": "„{title}“ wurde an {address} gemailt. Die Zustellung durch Amazon dauert meist ein paar Minuten.",
+    "failed": "„{title}“ konnte nicht gesendet werden: {reason}",
+    "err": {
+      "notSetUp": "Der E-Mail-Versand ist auf diesem Server noch nicht eingerichtet.",
+      "badAddress": "Das ist keine Kindle-Adresse. Sie endet auf @kindle.com.",
+      "tooBig": "Dieses Buch ist {size} MB groß, in eine E-Mail passen höchstens {max} MB.",
+      "tooBigForServer": "Der Mailserver meldet, dass dieses Buch zu groß ist.",
+      "login": "Der Mailserver hat die Anmeldung abgelehnt. Ein Admin kann das in den Einstellungen beheben.",
+      "connect": "Der Mailserver ist nicht erreichbar.",
+      "refused": "Der Mailserver hat die Nachricht nicht angenommen.",
+      "unavailable": "Die Datei des Buchs ist nicht verfügbar.",
+      "failed": "Auf dem Server ist etwas schiefgegangen."
+    },
+    "set": {
+      "intro": "Bücher per E-Mail an einen Kindle senden. Dafür wird ein Mailserver für den Versand benötigt.",
+      "host": "Mailserver (SMTP)",
+      "port": "Port",
+      "security": "Verschlüsselung",
+      "starttls": "STARTTLS (meist Port 587)",
+      "tls": "TLS (meist Port 465)",
+      "none": "Keine (nur für einen Mailserver im eigenen Netzwerk)",
+      "user": "Benutzername",
+      "pass": "Passwort",
+      "from": "Absenderadresse",
+      "fromNote": "Leer lassen, um den Benutzernamen zu verwenden. Alle, die Bücher senden, sehen diese Adresse, weil jeder sie in seinem Amazon-Konto genehmigen muss.",
+      "max": "Größte E-Mail, die dein Mailserver annimmt (MB)",
+      "maxNote": "Bücher werden in einer E-Mail etwa ein Drittel größer: Bei 25 MB passen Bücher bis etwa 18 MB. Amazon nimmt höchstens 50 MB an.",
+      "gmail": "Gmail braucht ein App-Passwort, nicht dein normales Passwort.",
+      "test": "Test-E-Mail senden",
+      "testing": "Wird gesendet…",
+      "testOk": "An {address} gesendet. Prüfe, ob sie angekommen ist.",
+      "testMissing": "Trage zuerst den Mailserver und eine Absenderadresse ein.",
+      "who": "Speichere und lege dann mit der Berechtigung „Send books to Kindle“ fest, wer senden darf. Jeder trägt seine eigene Kindle-Adresse auf seiner Profilseite ein."
+    }
   }
 }

@@ -179,5 +179,52 @@
         "label": "Scansiona le biblioteche di libri"
       }
     }
+  },
+  "kindle": {
+    "title": "Invia a Kindle",
+    "send": "Invia a Kindle",
+    "busy": "Invio a Kindle…",
+    "address": "Il tuo indirizzo e-mail Kindle",
+    "where": "Amazon lo mostra in I miei contenuti e dispositivi, Preferenze, Impostazioni documenti personali. Lascia vuoto per rimuoverlo.",
+    "approve": "Amazon accetta libri solo dai mittenti che hai approvato. Nel tuo account Amazon apri I miei contenuti e dispositivi, poi Preferenze, poi Impostazioni documenti personali, e aggiungi questo indirizzo all’elenco approvato:",
+    "save": "Salva indirizzo",
+    "saved": "Indirizzo Kindle salvato.",
+    "saveSend": "Salva e invia",
+    "cancel": "Annulla",
+    "sending": "Invio di «{title}» a {address}…",
+    "sent": "«{title}» è stato inviato a {address}. Di solito Amazon impiega qualche minuto a consegnarlo.",
+    "failed": "Impossibile inviare «{title}»: {reason}",
+    "err": {
+      "notSetUp": "L’invio di e-mail non è ancora configurato su questo server.",
+      "badAddress": "Questo non è un indirizzo Kindle. Termina con @kindle.com.",
+      "tooBig": "Questo libro è di {size} MB e in un’e-mail ne entrano al massimo {max}.",
+      "tooBigForServer": "Il server di posta segnala che questo libro è troppo grande.",
+      "login": "Il server di posta ha rifiutato l’accesso. Un amministratore può correggerlo nelle Impostazioni.",
+      "connect": "Impossibile raggiungere il server di posta.",
+      "refused": "Il server di posta non ha accettato il messaggio.",
+      "unavailable": "Il file del libro non è disponibile.",
+      "failed": "Qualcosa è andato storto sul server."
+    },
+    "set": {
+      "intro": "Invia libri via e-mail a un Kindle. Serve un server di posta da cui spedirli.",
+      "host": "Server di posta (SMTP)",
+      "port": "Porta",
+      "security": "Crittografia",
+      "starttls": "STARTTLS (di solito porta 587)",
+      "tls": "TLS (di solito porta 465)",
+      "none": "Nessuna (solo per un server di posta nella tua rete)",
+      "user": "Nome utente",
+      "pass": "Password",
+      "from": "Indirizzo del mittente",
+      "fromNote": "Lascia vuoto per usare il nome utente. Chiunque invii libri vede questo indirizzo, perché ognuno deve approvarlo nel proprio account Amazon.",
+      "max": "E-mail più grande accettata dal tuo server (MB)",
+      "maxNote": "In un’e-mail un libro cresce di circa un terzo: con 25 MB entrano libri fino a circa 18 MB. Amazon accetta al massimo 50 MB.",
+      "gmail": "Gmail richiede una password per le app, non quella abituale.",
+      "test": "Invia e-mail di prova",
+      "testing": "Invio…",
+      "testOk": "Inviata a {address}. Controlla che sia arrivata.",
+      "testMissing": "Inserisci prima il server di posta e un indirizzo del mittente.",
+      "who": "Salva, poi scegli chi può inviare con il permesso «Send books to Kindle». Ognuno aggiunge il proprio indirizzo Kindle nella pagina Profilo."
+    }
   }
 }

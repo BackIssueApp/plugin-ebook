@@ -179,5 +179,52 @@
         "label": "Analyser les bibliothèques de livres"
       }
     }
+  },
+  "kindle": {
+    "title": "Envoyer vers Kindle",
+    "send": "Envoyer vers Kindle",
+    "busy": "Envoi vers Kindle…",
+    "address": "Votre adresse e-mail Kindle",
+    "where": "Amazon l’indique dans Gérer votre contenu et vos appareils, Préférences, Paramètres des documents personnels. Laissez vide pour la supprimer.",
+    "approve": "Amazon n’accepte que les livres d’expéditeurs que vous avez approuvés. Dans votre compte Amazon, ouvrez Gérer votre contenu et vos appareils, puis Préférences, puis Paramètres des documents personnels, et ajoutez cette adresse à la liste approuvée :",
+    "save": "Enregistrer l’adresse",
+    "saved": "Adresse Kindle enregistrée.",
+    "saveSend": "Enregistrer et envoyer",
+    "cancel": "Annuler",
+    "sending": "Envoi de « {title} » à {address}…",
+    "sent": "« {title} » a été envoyé à {address}. Amazon met généralement quelques minutes à le livrer.",
+    "failed": "Impossible d’envoyer « {title} » : {reason}",
+    "err": {
+      "notSetUp": "L’envoi d’e-mails n’est pas encore configuré sur ce serveur.",
+      "badAddress": "Ce n’est pas une adresse Kindle. Elle se termine par @kindle.com.",
+      "tooBig": "Ce livre fait {size} Mo, et un e-mail peut contenir au plus {max} Mo.",
+      "tooBigForServer": "Le serveur de messagerie indique que ce livre est trop volumineux.",
+      "login": "Le serveur de messagerie a refusé la connexion au compte. Un administrateur peut corriger cela dans les Paramètres.",
+      "connect": "Impossible de joindre le serveur de messagerie.",
+      "refused": "Le serveur de messagerie n’a pas accepté le message.",
+      "unavailable": "Le fichier du livre n’est pas disponible.",
+      "failed": "Une erreur s’est produite sur le serveur."
+    },
+    "set": {
+      "intro": "Envoyez des livres par e-mail vers un Kindle. Nécessite un serveur de messagerie pour l’envoi.",
+      "host": "Serveur de messagerie (SMTP)",
+      "port": "Port",
+      "security": "Chiffrement",
+      "starttls": "STARTTLS (port 587 en général)",
+      "tls": "TLS (port 465 en général)",
+      "none": "Aucun (uniquement pour un serveur de messagerie sur votre propre réseau)",
+      "user": "Nom d’utilisateur",
+      "pass": "Mot de passe",
+      "from": "Adresse d’expédition",
+      "fromNote": "Laissez vide pour utiliser le nom d’utilisateur. Toute personne qui envoie des livres voit cette adresse, car chacune doit l’approuver dans son compte Amazon.",
+      "max": "Taille maximale d’e-mail acceptée par votre serveur (Mo)",
+      "maxNote": "Un livre grossit d’environ un tiers dans un e-mail : avec 25 Mo, les livres jusqu’à environ 18 Mo passent. Amazon accepte au plus 50 Mo.",
+      "gmail": "Gmail exige un mot de passe d’application, pas votre mot de passe habituel.",
+      "test": "Envoyer un e-mail de test",
+      "testing": "Envoi…",
+      "testOk": "Envoyé à {address}. Vérifiez qu’il est bien arrivé.",
+      "testMissing": "Renseignez d’abord le serveur de messagerie et une adresse d’expédition.",
+      "who": "Enregistrez, puis choisissez qui peut envoyer avec l’autorisation « Send books to Kindle ». Chacun ajoute sa propre adresse Kindle sur sa page Profil."
+    }
   }
 }

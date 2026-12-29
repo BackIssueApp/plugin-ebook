@@ -179,5 +179,52 @@
         "label": "Scan book libraries"
       }
     }
+  },
+  "kindle": {
+    "title": "Send to Kindle",
+    "send": "Send to Kindle",
+    "busy": "Sending to Kindle…",
+    "address": "Your Kindle email address",
+    "where": "Amazon lists it under Manage Your Content and Devices, Preferences, Personal Document Settings. Leave it blank to remove it.",
+    "approve": "Amazon only takes books from senders you approve. In your Amazon account, open Manage Your Content and Devices, then Preferences, then Personal Document Settings, and add this address to the approved list:",
+    "save": "Save address",
+    "saved": "Kindle address saved.",
+    "saveSend": "Save and send",
+    "cancel": "Cancel",
+    "sending": "Sending “{title}” to {address}…",
+    "sent": "“{title}” was emailed to {address}. Amazon usually takes a few minutes to deliver it.",
+    "failed": "Couldn’t send “{title}”: {reason}",
+    "err": {
+      "notSetUp": "Sending email isn’t set up on this server yet.",
+      "badAddress": "That isn’t a Kindle address. It ends in @kindle.com.",
+      "tooBig": "This book is {size} MB, and at most {max} MB fits in one email.",
+      "tooBigForServer": "The mail server says this book is too big.",
+      "login": "The mail server refused the login. An admin can fix this in Settings.",
+      "connect": "The mail server couldn’t be reached.",
+      "refused": "The mail server didn’t accept the message.",
+      "unavailable": "The book’s file isn’t available.",
+      "failed": "Something went wrong on the server."
+    },
+    "set": {
+      "intro": "Email books to a Kindle. Needs a mail server that books can be sent from.",
+      "host": "Mail server (SMTP)",
+      "port": "Port",
+      "security": "Encryption",
+      "starttls": "STARTTLS (usually port 587)",
+      "tls": "TLS (usually port 465)",
+      "none": "None (only for a mail server on your own network)",
+      "user": "Username",
+      "pass": "Password",
+      "from": "Sender address",
+      "fromNote": "Leave it blank to use the username. Everyone who sends books sees this address, because each of them has to approve it in their Amazon account.",
+      "max": "Largest email your mail server accepts (MB)",
+      "maxNote": "Books grow by about a third in an email: with 25 MB, books up to about 18 MB fit. Amazon takes at most 50 MB.",
+      "gmail": "Gmail needs an app password, not your normal one.",
+      "test": "Send test email",
+      "testing": "Sending…",
+      "testOk": "Sent to {address}. Check that it arrived.",
+      "testMissing": "Fill in the mail server and a sender address first.",
+      "who": "Save, then choose who can send with the “Send books to Kindle” permission. Everyone adds their own Kindle address on their Profile page."
+    }
   }
 }

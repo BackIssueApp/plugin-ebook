@@ -8,6 +8,14 @@ by the maintainers when changes merge, so concurrent PRs don't conflict here.
 
 ## [Unreleased]
 
+### Added
+
+- **Send to Kindle.** A mail button on every EPUB and PDF emails the book to your Kindle. An admin
+  sets up one mail server under Settings → Plugins → Send to Kindle, with a test button. Each user
+  adds their own Kindle address on their Profile page, or when they send their first book, and
+  approves the sender in their Amazon account. Who may send is a permission of its own, *Send books
+  to Kindle*, which trusted users have by default. Works with BackIssue 0.9.4.
+
 ## [0.5.2] — 2026-12-28
 
 ### Added

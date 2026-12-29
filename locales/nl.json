@@ -179,5 +179,52 @@
         "label": "Boekenbibliotheken scannen"
       }
     }
+  },
+  "kindle": {
+    "title": "Naar Kindle sturen",
+    "send": "Naar Kindle sturen",
+    "busy": "Wordt naar Kindle gestuurd…",
+    "address": "Je Kindle-e-mailadres",
+    "where": "Amazon toont het onder Je content en apparaten beheren, Voorkeuren, Instellingen voor persoonlijke documenten. Laat leeg om het te verwijderen.",
+    "approve": "Amazon neemt alleen boeken aan van afzenders die jij hebt goedgekeurd. Open in je Amazon-account Je content en apparaten beheren, dan Voorkeuren, dan Instellingen voor persoonlijke documenten, en voeg dit adres toe aan de goedgekeurde lijst:",
+    "save": "Adres opslaan",
+    "saved": "Kindle-adres opgeslagen.",
+    "saveSend": "Opslaan en sturen",
+    "cancel": "Annuleren",
+    "sending": "‘{title}’ wordt naar {address} gestuurd…",
+    "sent": "‘{title}’ is naar {address} gemaild. Amazon bezorgt het meestal binnen een paar minuten.",
+    "failed": "Kan ‘{title}’ niet sturen: {reason}",
+    "err": {
+      "notSetUp": "E-mail versturen is op deze server nog niet ingesteld.",
+      "badAddress": "Dat is geen Kindle-adres. Het eindigt op @kindle.com.",
+      "tooBig": "Dit boek is {size} MB en in één e-mail past hoogstens {max} MB.",
+      "tooBigForServer": "De mailserver meldt dat dit boek te groot is.",
+      "login": "De mailserver weigerde de aanmelding. Een beheerder kan dit oplossen bij Instellingen.",
+      "connect": "De mailserver is niet bereikbaar.",
+      "refused": "De mailserver heeft het bericht niet aangenomen.",
+      "unavailable": "Het bestand van het boek is niet beschikbaar.",
+      "failed": "Er ging iets mis op de server."
+    },
+    "set": {
+      "intro": "Mail boeken naar een Kindle. Hiervoor is een mailserver nodig om ze mee te versturen.",
+      "host": "Mailserver (SMTP)",
+      "port": "Poort",
+      "security": "Versleuteling",
+      "starttls": "STARTTLS (meestal poort 587)",
+      "tls": "TLS (meestal poort 465)",
+      "none": "Geen (alleen voor een mailserver op je eigen netwerk)",
+      "user": "Gebruikersnaam",
+      "pass": "Wachtwoord",
+      "from": "Afzenderadres",
+      "fromNote": "Laat leeg om de gebruikersnaam te gebruiken. Iedereen die boeken stuurt ziet dit adres, omdat ieder het in het eigen Amazon-account moet goedkeuren.",
+      "max": "Grootste e-mail die je mailserver aanneemt (MB)",
+      "maxNote": "Boeken worden in een e-mail ongeveer een derde groter: met 25 MB passen boeken tot ongeveer 18 MB. Amazon neemt hoogstens 50 MB aan.",
+      "gmail": "Gmail heeft een app-wachtwoord nodig, niet je gewone wachtwoord.",
+      "test": "Testmail sturen",
+      "testing": "Wordt verstuurd…",
+      "testOk": "Verstuurd naar {address}. Controleer of de mail is aangekomen.",
+      "testMissing": "Vul eerst de mailserver en een afzenderadres in.",
+      "who": "Sla op en kies daarna wie mag sturen met de machtiging ‘Send books to Kindle’. Iedereen voegt het eigen Kindle-adres toe op de Profielpagina."
+    }
   }
 }

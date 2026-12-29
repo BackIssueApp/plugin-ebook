@@ -453,3 +453,23 @@ html:has(.ebr.is-open) { overscroll-behavior-y: none; }
   .pw-wanted__row { flex-wrap: wrap; }
   .pw-wanted__actions { width: 100%; padding-left: 54px; }
 }
+
+/* Send to Kindle */
+.ebs__file-kindle { cursor: pointer; padding: 0; }
+.ebs__file-kindle:disabled { opacity: .45; cursor: default; }
+.ebk__sender { color: var(--text); overflow-wrap: anywhere; user-select: all; }
+.ebk__klabel.field { grid-template-columns: 1fr; gap: 6px; }
+.ebk__klabel .ebk__kaddr { width: 100%; max-width: 420px; }
+.ebk__ksave { align-self: flex-start; justify-self: start; }
+.ebk__ktest { flex: none; }
+.ebk__dlg {
+  width: min(460px, calc(100vw - 32px)); margin: auto; padding: 20px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--line); border-radius: 12px;
+}
+.ebk__dlg::backdrop { background: rgba(0, 0, 0, .6); }
+.ebk__dlg form { display: flex; flex-direction: column; gap: 12px; }
+.ebk__dlg p { margin: 0; }
+.ebk__dlg-err { color: var(--red, #ff5a52); font-size: 13px; }
+.ebk__dlg-acts { display: flex; justify-content: flex-end; gap: 9px; }
+.ebk__dlg-no { flex: none; }

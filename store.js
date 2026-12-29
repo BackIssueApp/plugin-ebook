@@ -131,6 +131,11 @@ export function openEbooksStore(dbPath) {
       show_continue INTEGER NOT NULL DEFAULT 1,
       show_new      INTEGER NOT NULL DEFAULT 1
     );
+    -- Where each user's books go with "Send to Kindle".
+    CREATE TABLE IF NOT EXISTS ebooks_kindle (
+      user_id INTEGER PRIMARY KEY,
+      address TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS ebooks_wanted (
       id         INTEGER PRIMARY KEY AUTOINCREMENT,
       match_id   TEXT NOT NULL UNIQUE,   -- the catalog's id for the book
@@ -648,6 +653,15 @@ export function openEbooksStore(dbPath) {
           show_continue = excluded.show_continue, show_new = excluded.show_new`)
         .run(userId || 0, m.showContinue ? 1 : 0, m.showNew ? 1 : 0);
       return this.homePrefs(userId);
+    },
+
+    kindleAddress(userId) {
+      return db.prepare('SELECT address FROM ebooks_kindle WHERE user_id=?').get(userId || 0)?.address || null;
+    },
+    /** Blank removes it. */
+    setKindleAddress(userId, address) {
+      if (!address) db.prepare('DELETE FROM ebooks_kindle WHERE user_id=?').run(userId || 0);
+      else db.prepare('INSERT INTO ebooks_kindle (user_id, address) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET address=excluded.address').run(userId || 0, address);
     },
 
     /** All of one user's positions — the client paints row icons from this. */

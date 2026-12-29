@@ -285,6 +285,192 @@
 
     api.registerSeriesView && api.registerSeriesView({ type: 'ebook', render: renderBooksView });
 
+    // ---------------- Send to Kindle ----------------
+    // One mail server for everyone (the settings card below), one Kindle
+    // address per user (their Profile page, or asked for on the first send).
+    const canKindle = () => canUse() && (typeof api.can !== 'function' || api.can('ebooks.kindle'));
+    let kindle = null;               // { ready, from, address }, null until loaded
+    const kindleSending = new Set(); // issue ids on their way
+    const kindleReady = () => !!(kindle && kindle.ready && canKindle());
+    // What a failure code means, in words.
+    const kindleReason = (r) => {
+      switch (r && r.code) {
+        case 'notSetUp': return tr('kindle.err.notSetUp', 'Sending email isn’t set up on this server yet.');
+        case 'badAddress': return tr('kindle.err.badAddress', 'That isn’t a Kindle address. It ends in @kindle.com.');
+        case 'tooBig': return tr('kindle.err.tooBig', 'This book is {size} MB, and at most {max} MB fits in one email.', r.params);
+        case 'tooBigForServer': return tr('kindle.err.tooBigForServer', 'The mail server says this book is too big.');
+        case 'login': return tr('kindle.err.login', 'The mail server refused the login. An admin can fix this in Settings.');
+        case 'connect': return tr('kindle.err.connect', 'The mail server couldn’t be reached.');
+        case 'refused': return tr('kindle.err.refused', 'The mail server didn’t accept the message.');
+        case 'unavailable': return tr('kindle.err.unavailable', 'The book’s file isn’t available.');
+        default: return tr('kindle.err.failed', 'Something went wrong on the server.');
+      }
+    };
+    const approveHtml = () => '<p class="modal__note">' + te('kindle.approve', 'Amazon only takes books from senders you approve. In your Amazon account, open Manage Your Content and Devices, then Preferences, then Personal Document Settings, and add this address to the approved list:') +
+      ' <b class="ebk__sender">' + esc((kindle && kindle.from) || '') + '</b></p>';
+
+    async function loadKindle() {
+      if (!canKindle()) return;
+      try {
+        const r = await api.get('/api/ebooks/kindle');
+        if (!r || typeof r.ready !== 'boolean') return;
+        kindle = r;
+      } catch { return; }
+      syncKindleCard();
+      api.refreshIssueActions && api.refreshIssueActions();
+    }
+    // Saves the address; null on success, else what to tell the user.
+    async function saveKindle(address) {
+      let r;
+      try { r = await api.post('/api/ebooks/kindle', { address }); } catch { r = null; }
+      if (!r || typeof r.ready !== 'boolean') return kindleReason(r);
+      kindle = r;
+      syncKindleCard();
+      return null;
+    }
+
+    // Profile page: the user's own address. Shown once an admin set up mail.
+    function syncKindleCard() {
+      const slot = api.slot && api.slot('profile-plugin-slot');
+      if (!slot) return;
+      let card = slot.querySelector('#ebooks-kindle-card');
+      if (!kindleReady()) { if (card) card.remove(); return; }
+      if (!card) {
+        card = document.createElement('section');
+        card.className = 'settings-section';
+        card.id = 'ebooks-kindle-card';
+        slot.appendChild(card);
+      }
+      card.innerHTML = '<p class="modal__subhead">' + te('kindle.title', 'Send to Kindle') + '</p>' +
+        '<label class="field ebk__klabel"><span>' + te('kindle.address', 'Your Kindle email address') + '</span>' +
+          '<input class="ebk__kaddr" type="email" spellcheck="false" autocomplete="off" placeholder="name@kindle.com" value="' + esc(kindle.address || '') + '"></label>' +
+        '<p class="modal__note">' + te('kindle.where', 'Amazon lists it under Manage Your Content and Devices, Preferences, Personal Document Settings. Leave it blank to remove it.') + '</p>' +
+        approveHtml() +
+        '<button type="button" class="btn btn--ghost ebk__ksave">' + te('kindle.save', 'Save address') + '</button>';
+      const save = card.querySelector('.ebk__ksave');
+      save.onclick = async () => {
+        save.disabled = true;
+        const problem = await saveKindle(card.querySelector('.ebk__kaddr').value.trim());
+        save.disabled = false;
+        api.toast(problem || tr('kindle.saved', 'Kindle address saved.'), problem ? 'error' : 'success');
+      };
+    }
+
+    // First send without an address: ask for it here, then carry on.
+    function askKindleAddress(then) {
+      const dlg = document.createElement('dialog');
+      dlg.className = 'ebk__dlg';
+      dlg.setAttribute('aria-label', tr('kindle.title', 'Send to Kindle'));
+      dlg.innerHTML = '<form method="dialog"><p class="modal__subhead">' + te('kindle.title', 'Send to Kindle') + '</p>' +
+        '<label class="field ebk__klabel"><span>' + te('kindle.address', 'Your Kindle email address') + '</span>' +
+          '<input class="ebk__kaddr" type="text" inputmode="email" spellcheck="false" autocomplete="off" placeholder="name@kindle.com"></label>' +
+        approveHtml() +
+        '<p class="ebk__dlg-err" role="alert" hidden></p>' +
+        '<div class="ebk__dlg-acts"><button type="button" class="btn btn--ghost ebk__dlg-no">' + te('kindle.cancel', 'Cancel') + '</button>' +
+        '<button type="submit" class="btn btn--primary">' + te('kindle.saveSend', 'Save and send') + '</button></div></form>';
+      const err = dlg.querySelector('.ebk__dlg-err');
+      const go = dlg.querySelector('[type=submit]');
+      // Esc belongs to the dialog, not to the book sheet underneath.
+      dlg.addEventListener('keydown', (e) => e.stopPropagation());
+      dlg.addEventListener('close', () => dlg.remove());
+      dlg.querySelector('.ebk__dlg-no').onclick = () => dlg.close();
+      dlg.querySelector('form').onsubmit = async (e) => {
+        e.preventDefault();
+        const address = dlg.querySelector('.ebk__kaddr').value.trim();
+        go.disabled = true;
+        const problem = address ? await saveKindle(address) : kindleReason({ code: 'badAddress' });
+        go.disabled = false;
+        if (problem) { err.textContent = problem; err.hidden = false; return; }
+        dlg.close();
+        then();
+      };
+      document.body.appendChild(dlg);
+      dlg.showModal();
+    }
+
+    // The server sends in the background; ask until it has an outcome.
+    async function sendToKindle(issue) {
+      if (kindleSending.has(issue.id)) return;
+      if (!kindle.address) { askKindleAddress(() => sendToKindle(issue)); return; }
+      const url = '/api/ebooks/issue/' + issue.id + '/kindle';
+      const title = issue.title || tr('untitled', 'Untitled');
+      const mark = (on) => { if (on) kindleSending.add(issue.id); else kindleSending.delete(issue.id); api.refreshIssueActions && api.refreshIssueActions(); };
+      const failed = (r) => api.toast(tr('kindle.failed', 'Couldn’t send “{title}”: {reason}', { title, reason: kindleReason(r) }), 'error');
+      mark(true);
+      try {
+        let r = await api.post(url);
+        if (r && r.status === 'sending') api.toast(tr('kindle.sending', 'Sending “{title}” to {address}…', { title, address: kindle.address }), 'info');
+        let misses = 0;
+        while (r && r.status === 'sending') {
+          await new Promise((ok) => setTimeout(ok, 2000));
+          // A dropped connection says nothing about the email: ask again.
+          let next = null;
+          try { next = await api.get(url); } catch { /* counted below */ }
+          if (next && next.status) { r = next; misses = 0; } else if (++misses >= 15) r = null;
+        }
+        if (r && r.status === 'sent') api.toast(tr('kindle.sent', '“{title}” was emailed to {address}. Amazon usually takes a few minutes to deliver it.', { title, address: kindle.address }), 'success');
+        else failed(r);
+      } catch { failed(null); } finally { mark(false); }
+    }
+
+    // Settings → Plugins: the mail server. Core loads and saves the set-* fields.
+    (function kindleSettings() {
+      const slot = api.slot && (api.slot('settings-plugin-panels') || api.slot('settings-plugin-sources'));
+      if (!slot || document.getElementById('set-ebooksSmtpHost')) return;
+      const block = document.createElement('div');
+      block.className = 'src-block';
+      block.id = 'ebooks-kindle-settings';
+      block.innerHTML = '<div class="src-toggle"><div class="src-toggle__text"><b>' + te('kindle.title', 'Send to Kindle') + '</b>' +
+          '<span class="modal__note src-toggle__note">' + te('kindle.set.intro', 'Email books to a Kindle. Needs a mail server that books can be sent from.') + '</span></div></div>' +
+        '<div class="src-config open">' +
+          '<div class="fields-row">' +
+            '<label class="field"><span>' + te('kindle.set.host', 'Mail server (SMTP)') + '</span><input id="set-ebooksSmtpHost" type="text" spellcheck="false" placeholder="smtp.gmail.com"></label>' +
+            '<label class="field"><span>' + te('kindle.set.port', 'Port') + '</span><input id="set-ebooksSmtpPort" type="number" min="1" max="65535"></label>' +
+          '</div>' +
+          '<label class="field"><span>' + te('kindle.set.security', 'Encryption') + '</span><select id="set-ebooksSmtpSecurity">' +
+            '<option value="starttls">' + te('kindle.set.starttls', 'STARTTLS (usually port 587)') + '</option>' +
+            '<option value="tls">' + te('kindle.set.tls', 'TLS (usually port 465)') + '</option>' +
+            '<option value="none">' + te('kindle.set.none', 'None (only for a mail server on your own network)') + '</option></select></label>' +
+          '<div class="fields-row">' +
+            '<label class="field"><span>' + te('kindle.set.user', 'Username') + '</span><input id="set-ebooksSmtpUser" type="text" spellcheck="false" autocomplete="off"></label>' +
+            '<label class="field"><span>' + te('kindle.set.pass', 'Password') + '</span><input id="set-ebooksSmtpPass" type="password" spellcheck="false" autocomplete="new-password"></label>' +
+          '</div>' +
+          '<label class="field"><span>' + te('kindle.set.from', 'Sender address') + '</span><input id="set-ebooksSmtpFrom" type="text" spellcheck="false" placeholder="books@example.com"></label>' +
+          '<p class="modal__note">' + te('kindle.set.fromNote', 'Leave it blank to use the username. Everyone who sends books sees this address, because each of them has to approve it in their Amazon account.') + '</p>' +
+          '<label class="field"><span>' + te('kindle.set.max', 'Largest email your mail server accepts (MB)') + '</span><input id="set-ebooksSmtpMaxMb" type="number" min="1" max="50"></label>' +
+          '<p class="modal__note">' + te('kindle.set.maxNote', 'Books grow by about a third in an email: with 25 MB, books up to about 18 MB fit. Amazon takes at most 50 MB.') + '</p>' +
+          '<p class="modal__note">' + te('kindle.set.gmail', 'Gmail needs an app password, not your normal one.') + '</p>' +
+          '<div class="client-test"><button type="button" class="btn btn--ghost ebk__ktest">' + te('kindle.set.test', 'Send test email') + '</button><span class="client-status" hidden></span></div>' +
+          '<p class="modal__note">' + te('kindle.set.who', 'Save, then choose who can send with the “Send books to Kindle” permission. Everyone adds their own Kindle address on their Profile page.') + '</p>' +
+        '</div>';
+      slot.appendChild(block);
+      const field = (k) => document.getElementById('set-ebooksSmtp' + k);
+      // The usual port follows the encryption, unless a custom one is set.
+      field('Security').addEventListener('change', () => {
+        const usual = { starttls: '587', tls: '465' }[field('Security').value];
+        if (usual && ['', '587', '465'].includes(field('Port').value)) field('Port').value = usual;
+      });
+      const btn = block.querySelector('.ebk__ktest');
+      const out = block.querySelector('.client-status');
+      btn.onclick = async () => {
+        btn.disabled = true;
+        out.hidden = false; out.className = 'client-status is-testing'; out.textContent = tr('kindle.set.testing', 'Sending…');
+        const body = {};
+        for (const k of ['Host', 'Port', 'Security', 'User', 'Pass', 'From', 'MaxMb']) body['ebooksSmtp' + k] = field(k).value;
+        let r;
+        try { r = await api.post('/api/ebooks/kindle/test', body); } catch { r = null; }
+        const ok = !!(r && r.ok);
+        // Whoever set this up is helped most by the mail server's own words.
+        out.innerHTML = ok ? icon('check') + ' ' + te('kindle.set.testOk', 'Sent to {address}. Check that it arrived.', { address: r.to })
+          : icon('close') + ' ' + esc(r && r.code === 'notSetUp' ? tr('kindle.set.testMissing', 'Fill in the mail server and a sender address first.') : (r && r.error) || kindleReason(null));
+        out.className = 'client-status ' + (ok ? 'is-ok' : 'is-bad');
+        btn.disabled = false;
+      };
+      // Also runs after a save: the button and Profile card follow at once.
+      api.onSettingsLoad && api.onSettingsLoad(() => { block.classList.add('is-open'); loadKindle(); });
+    })();
+    loadKindle();
+
     // Row actions, covers and the reading shell are pointless without the
     // permission — the server would 403 every route they touch.
     if (!canUse()) return;
@@ -383,6 +569,14 @@
         a.href = '/api/ebooks/issue/' + i.id + '/file?dl=1';
         document.body.appendChild(a); a.click(); a.remove();
       },
+    });
+
+    api.registerIssueAction && api.registerIssueAction({
+      id: 'ebooks-kindle',
+      icon: icon('mail'),
+      title: (i) => (kindleSending.has(i.id) ? tr('kindle.busy', 'Sending to Kindle…') : tr('kindle.send', 'Send to Kindle')),
+      when: (i) => kindleReady() && isBook(i),
+      run: (i) => sendToKindle(i),
     });
 
     // ---------------- EPUB reading shell ----------------
@@ -1041,6 +1235,8 @@
             (epub ? (done ? te('actions.readAgain', 'Read again') : part ? te('shelf.continue', 'Continue') : te('actions.read', 'Read')) : te('shelf.open', 'Open')) + '</button>' +
           '<a class="ebs__file-dl" href="/api/ebooks/issue/' + e.id + '/file?dl=1" title="' + te('detail.downloadFormat', 'Download {format}', { format: fmtU }) + '">' +
             icon('download', { size: 15 }) + '</a>' +
+          (kindleReady() ? '<button class="ebs__file-dl ebs__file-kindle" data-file-kindle="' + i + '"' + (kindleSending.has(e.id) ? ' disabled' : '') +
+            ' title="' + te('kindle.send', 'Send to Kindle') + '" aria-label="' + te('kindle.send', 'Send to Kindle') + '">' + icon('mail', { size: 15 }) + '</button>' : '') +
         '</div>';
       }).join('');
 
@@ -1083,6 +1279,9 @@
       if (readBtn) readBtn.onclick = () => openBook(b.primary);
       for (const btn of root.querySelectorAll('[data-file-read]')) {
         btn.onclick = () => openBook(b.entries[+btn.dataset.fileRead]);
+      }
+      for (const btn of root.querySelectorAll('[data-file-kindle]')) {
+        btn.onclick = () => { sendToKindle(b.entries[+btn.dataset.fileKindle]); hooks.rerender(); };
       }
       const res = root.querySelector('.ebs-resume');
       if (res) res.onclick = () => openBook(b.primary);

@@ -32,6 +32,23 @@ worse data.
 Access rides the `ebooks.use` permission (granted to viewers by default);
 scanning and importing require library management rights.
 
+## Send to Kindle
+
+Emails an EPUB or PDF to a user's Kindle address.
+
+1. An admin fills in a mail server (SMTP) under **Settings → Plugins → Send
+   to Kindle** and presses **Send test email**. Gmail needs an app password.
+2. Each user adds their Kindle address on their Profile page, and adds the
+   sender address shown there to the approved list in their Amazon account.
+   Amazon drops books from senders that are not on it.
+3. The mail button on a book sends it.
+
+Only `@kindle.com` addresses are accepted. Sending needs the `ebooks.kindle`
+permission (trusted users by default). An email can hold 50 MB at most, and
+many mail servers take less; copy-protected books will not open. The mail
+library, [nodemailer](https://nodemailer.com) (MIT-0), is vendored, see
+`vendor/nodemailer/VENDOR.md`.
+
 ## Reading engine
 
 The EPUB engine is [foliate-js](https://github.com/johnfactotum/foliate-js)
