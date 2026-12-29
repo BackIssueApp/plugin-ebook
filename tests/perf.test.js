@@ -131,8 +131,9 @@ test('a rescan of unchanged books yields to other work', async () => {
     const again = await scanLibraries({ store, log: () => {} });
     on = false;
     assert.equal(again.added + again.updated, 0, 'nothing reopened');
-    // (A scan that stats synchronously turns ~5 times — all in the walk.)
-    assert.ok(turns >= 15, `the loop turned ${turns} times`);
+    // (A scan that stats synchronously turns ~5 times, all in the walk; five
+    // batches add at least one turn each, more when the disk is slower.)
+    assert.ok(turns >= 8, `the loop turned ${turns} times`);
   } finally { rm(); }
 });
 

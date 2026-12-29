@@ -8,6 +8,8 @@ by the maintainers when changes merge, so concurrent PRs don't conflict here.
 
 ## [Unreleased]
 
+## [0.5.2] — 2026-12-28
+
 ### Added
 
 - **Find a book by its ISBN.** Type or paste an ISBN into the Library search, with or without
